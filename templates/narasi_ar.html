@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+{% block head %}Narasi AR{% endblock %}
+{% block breadcrumbs %}<span>/</span> Narasi AR{% endblock %}
+{% block content %}
+    <h1 style="text-align: center; margin-bottom: 3rem; font-family: 'Playfair Display', serif;">Koleksi & Narasi AR</h1>
+
+    <div class="narasi-grid">
+        {% for k in karya %}
+            <div class="narasi-card" onclick="openModal('{{ k.judul }}', '{{ k.tahun_terbit }}', '{{ k.seniman.nama_seniman }}', '{{ k.deskripsi }}', '{{ k.gambar }}')">
+                <div class="karya-image">
+                    {% if k.gambar %}
+                        <img src="{{ url_for('static', filename='uploads/' + k.gambar) }}" alt="{{ k.judul }}">
+                    {% else %}
+                        <div class="placeholder-img">No Image</div>
+                    {% endif %}
+                </div>
+                <div class="karya-info">
+                    <h3>{{ k.judul }}</h3>
+                    <p>{{ k.tahun_terbit }}</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Gimmick Modal -->
+    <div id="narasiModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div class="modal-body">
+                <div class="modal-left">
+                    <h2 id="modalTitle"></h2>
+                    <p id="modalArtist" class="artist-meta"></p>
+                    <p id="modalYear" class="year-meta"></p>
+                    <div class="modal-scroll-text">
+                        <div class="narasi-details">
+                            <p><strong>Bahasa Narasi:</strong> Bahasa Indonesia (Default)</p>
+                            <p><strong>Durasi Narasi:</strong> <span id="modalDuration"></span></p>
+                            <p><strong>File Konten:</strong> <span class="file-tag">MP3</span> audio_narasi_hibrida.mp3</p>
+                        </div>
+                        <div style="margin-top: 2rem; text-align: center;">
+                            <a href="/detail" class="btn btn-primary" style="width: 100%;">MULAI PENGALAMAN HIBRIDA</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-right">
+                    <img id="modalImg" src="" alt="">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .narasi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .narasi-card {
+            background: var(--white);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .narasi-card:hover {
+            transform: scale(1.03);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .karya-image {
+            height: 250px;
+            overflow: hidden;
+        }
+
+        .karya-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .karya-info {
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .karya-info h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .karya-info p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.85);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 5% auto;
+            width: 80%;
+            max-width: 1000px;
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 10px;
+            color: #333;
+            font-size: 35px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .modal-body {
+            display: flex;
+            height: 500px;
+        }
+
+        .modal-left {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-right {
+            flex: 1;
+            background: #000;
+        }
+
+        .modal-right img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        #modalTitle {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        .artist-meta {
+            color: var(--gray);
+            font-style: italic;
+            margin-bottom: 5px;
+        }
+
+        .year-meta {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        .modal-scroll-text {
+            overflow-y: auto;
+            padding-right: 15px;
+            flex-grow: 1;
+            color: #555;
+            line-height: 1.7;
+        }
+
+        .narasi-details {
+            margin-top: 20px;
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        .narasi-details p {
+            margin-bottom: 8px;
+        }
+
+        .file-tag {
+            background: #e74c3c;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        /* Custom Scrollbar */
+        .modal-scroll-text::-webkit-scrollbar {
+            width: 6px;
+        }
+        .modal-scroll-text::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .modal-scroll-text::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 900px) {
+            .modal-body {
+                flex-direction: column-reverse;
+                height: auto;
+                max-height: 90vh;
+                overflow-y: auto;
+            }
+            .modal-right {
+                height: 300px;
+            }
+        }
+    </style>
+
+    <script>
+        function openModal(title, year, artist, desc, img) {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalYear').innerText = 'Tahun Terbit: ' + year;
+            document.getElementById('modalArtist').innerText = 'Karya: ' + artist;
+            
+            // Gimmick: Random duration 3-5 minutes
+            const randomMin = Math.floor(Math.random() * (5 - 3 + 1)) + 3;
+            const randomSec = Math.floor(Math.random() * 60).toString().padStart(2, '0');
+            document.getElementById('modalDuration').innerText = randomMin + ':' + randomSec + ' Menit';
+            
+            document.getElementById('modalImg').src = "{{ url_for('static', filename='uploads/') }}" + img;
+            document.getElementById('narasiModal').style.display = "block";
+        }
+
+        function closeModal() {
+            document.getElementById('narasiModal').style.display = "none";
+        }
+
+        window.onclick = function(event) {
+            if (event.target == document.getElementById('narasiModal')) {
+                closeModal();
+            }
+        }
+    </script>
+{% endblock %}

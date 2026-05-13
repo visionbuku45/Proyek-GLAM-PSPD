@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block head %}Perbarui Karya{% endblock %}
+{% block breadcrumbs %}<span>/</span> <a href="/admin/karya">Kelola Koleksi</a> <span>/</span> Edit Karya{% endblock %}
+{% block content %}
+    <h1>Perbarui Koleksi</h1>
+    <form action="{{ url_for('update_karya', id=karya.id_karya) }}" method="POST" enctype="multipart/form-data" class="ar-card">
+        <h3>Informasi Karya Seni</h3>
+        <label>Judul Karya:</label>
+        <input type="text" name="judul" value="{{ karya.judul }}" placeholder="Masukkan judul karya" required>
+        
+        <label>Tahun Terbit:</label>
+        <input type="text" name="tahun_terbit" value="{{ karya.tahun_terbit }}" placeholder="Contoh: 1860" required>
+
+        <label>Deskripsi:</label>
+        <textarea name="deskripsi" rows="4" placeholder="Masukkan deskripsi karya" required>{{ karya.deskripsi }}</textarea>
+        
+        <label>Upload Gambar Karya (Kosongkan jika tidak ingin mengubah):</label>
+        {% if karya.gambar %}
+            <p style="font-size: 0.8rem; color: var(--gray); margin-bottom: 0.5rem;">File saat ini: {{ karya.gambar }}</p>
+        {% endif %}
+        <input type="file" name="gambar_karya" accept="image/*">
+
+        <hr style="margin: 2rem 0; border: 0; border-top: 1px solid var(--border-color);">
+
+        <h3>Informasi Seniman</h3>
+        <label>Nama Seniman:</label>
+        <input type="text" name="nama_seniman" value="{{ karya.seniman.nama_seniman }}" placeholder="Masukkan nama seniman" required>
+        
+        <label>Biografi Seniman:</label>
+        <textarea name="biografi" rows="4" placeholder="Masukkan biografi seniman" required>{{ karya.seniman.biografi }}</textarea>
+
+        <label>Upload Foto Seniman (Kosongkan jika tidak ingin mengubah):</label>
+        {% if karya.seniman.foto %}
+            <p style="font-size: 0.8rem; color: var(--gray); margin-bottom: 0.5rem;">File saat ini: {{ karya.seniman.foto }}</p>
+        {% endif %}
+        <input type="file" name="foto_seniman" accept="image/*">
+        
+        <div style="margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary">SIMPAN PERUBAHAN</button>
+            <a href="{{ url_for('list_karya') }}" class="btn" style="color: var(--gray);">Batal</a>
+        </div>
+    </form>
+{% endblock %}

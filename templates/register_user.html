@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block head %}Registrasi Pengunjung{% endblock %}
+
+{% block content %}
+<div class="ar-card">
+    <h1>Registrasi</h1>
+    <p>Daftar sebagai pengunjung untuk menjelajahi karya seni.</p>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}" style="padding: 1rem; margin-bottom: 1rem; border-radius: 4px; background-color: {% if category == 'danger' %}#f8d7da{% else %}#d1ecf1{% endif %}; color: {% if category == 'danger' %}#721c24{% else %}#0c5460{% endif %};">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+        <label for="nama">Nama Lengkap</label>
+        <input type="text" name="nama" id="nama" required placeholder="Masukkan nama lengkap">
+
+        <label for="username">Username</label>
+        <input type="text" name="username" id="username" required placeholder="Pilih username">
+        
+        <label for="password">Password</label>
+        <input type="password" name="password" id="password" required placeholder="Pilih password" style="width: 100%; padding: 1rem; border: 1px solid #e1e4e8; border-radius: 4px; margin-bottom: 1.5rem; font-size: 1rem; background-color: #fcfcfc;">
+        
+        <label for="role">Daftar Sebagai</label>
+        <select name="role" id="role">
+            <option value="pengunjung">Pengunjung</option>
+            <option value="admin">Admin</option>
+        </select>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Daftar</button>
+    </form>
+    
+    <div style="margin-top: 2rem; text-align: center;">
+        <p>Sudah punya akun? <a href="{{ url_for('login') }}" style="color: var(--accent-color); text-decoration: none; font-weight: 600;">Login di sini</a></p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+{% block head %}Karya Seni{% endblock %}
+
+{% block breadcrumbs %}
+<span>&gt;</span> Karya Seni
+{% endblock %}
+
+{% block content %}
+<section class="gallery-section">
+    <h2 class="section-title">Koleksi Karya Seni</h2>
+    <div class="gallery-grid">
+        {% for k in karya %}
+        <div class="gallery-item" onclick="openModal('{{ k.judul }}', '{{ k.seniman.nama_seniman }}', '{{ k.tahun_terbit }}', '{{ k.deskripsi|replace("'", "\\'")|replace("\n", " ")|replace("\r", "") }}', '{% if k.gambar %}{% if "/" in k.gambar %}{{ url_for('static', filename=k.gambar) }}{% else %}{{ url_for('static', filename='uploads/' + k.gambar) }}{% endif %}{% endif %}')">
+            <div class="gallery-img">
+                {% if k.gambar %}
+                    {% if "/" in k.gambar %}
+                        <img src="{{ url_for('static', filename=k.gambar) }}" alt="{{ k.judul }}">
+                    {% else %}
+                        <img src="{{ url_for('static', filename='uploads/' + k.gambar) }}" alt="{{ k.judul }}">
+                    {% endif %}
+                {% else %}
+                    <div class="placeholder-img">No Image</div>
+                {% endif %}
+            </div>
+            <div class="gallery-info">
+                <h3>{{ k.judul }}</h3>
+                <p>{{ k.seniman.nama_seniman }}</p>
+                <span class="gallery-year">{{ k.tahun_terbit }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Modal -->
+<div id="artModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <div class="modal-body">
+            <div class="modal-image">
+                <img id="modalImg" src="" alt="">
+            </div>
+            <div class="modal-details">
+                <h2 id="modalTitle"></h2>
+                <p class="modal-artist"><strong>Seniman:</strong> <span id="modalArtist"></span></p>
+                <p class="modal-year"><strong>Tahun Terbit:</strong> <span id="modalYear"></span></p>
+                <hr>
+                <p id="modalDesc" class="modal-desc"></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .gallery-section {
+        padding: 2rem 0;
+    }
+    .section-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.5rem;
+        margin-bottom: 2rem;
+        color: var(--primary-color);
+    }
+    .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 30px;
+    }
+    .gallery-item {
+        cursor: pointer;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        background: var(--white);
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        display: flex;
+        flex-direction: column;
+    }
+    .gallery-item:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+    }
+    .gallery-img {
+        height: 350px;
+        overflow: hidden;
+        background-color: #f0f0f0;
+    }
+    .gallery-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+    .gallery-item:hover .gallery-img img {
+        transform: scale(1.05);
+    }
+    .gallery-info {
+        padding: 1.5rem;
+        flex-grow: 1;
+    }
+    .gallery-info h3 {
+        font-size: 1.25rem;
+        margin-bottom: 0.5rem;
+        font-family: 'Playfair Display', serif;
+        color: var(--primary-color);
+    }
+    .gallery-info p {
+        color: var(--gray);
+        font-size: 0.95rem;
+        margin-bottom: 0.75rem;
+    }
+    .gallery-year {
+        display: inline-block;
+        color: var(--accent-color);
+        font-weight: 600;
+        font-size: 0.9rem;
+        padding: 2px 8px;
+        background: rgba(52, 152, 219, 0.1);
+        border-radius: 4px;
+    }
+
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 2000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.85);
+        backdrop-filter: blur(5px);
+        overflow: auto;
+    }
+    .modal-content {
+        background-color: var(--white);
+        margin: 5% auto;
+        padding: 0;
+        width: 90%;
+        max-width: 1100px;
+        border-radius: 16px;
+        position: relative;
+        box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+        overflow: hidden;
+        animation: modalFadeIn 0.4s ease-out;
+    }
+    @keyframes modalFadeIn {
+        from { transform: translateY(30px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+    .close {
+        position: absolute;
+        right: 25px;
+        top: 15px;
+        color: #333;
+        font-size: 35px;
+        font-weight: 300;
+        cursor: pointer;
+        z-index: 10;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,0.8);
+        border-radius: 50%;
+        transition: all 0.3s;
+    }
+    .close:hover {
+        background: var(--white);
+        color: var(--danger-color);
+        transform: rotate(90deg);
+    }
+    .modal-body {
+        display: flex;
+        flex-wrap: wrap;
+        min-height: 500px;
+    }
+    .modal-image {
+        flex: 1.2;
+        min-width: 400px;
+        background: #1a1a1a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+    .modal-image img {
+        max-width: 100%;
+        max-height: 70vh;
+        object-fit: contain;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .modal-details {
+        flex: 1;
+        padding: 4rem 3rem;
+        min-width: 350px;
+        background: var(--white);
+        display: flex;
+        flex-direction: column;
+    }
+    .modal-details h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.8rem;
+        margin-bottom: 1.5rem;
+        line-height: 1.2;
+        color: var(--primary-color);
+    }
+    .modal-artist, .modal-year {
+        font-size: 1.1rem;
+        margin-bottom: 0.8rem;
+        color: var(--secondary-color);
+    }
+    .modal-artist strong, .modal-year strong {
+        color: var(--primary-color);
+        font-weight: 600;
+    }
+    .modal-desc {
+        margin-top: 2rem;
+        line-height: 1.8;
+        color: #555;
+        font-size: 1.05rem;
+    }
+    hr {
+        border: 0;
+        border-top: 1px solid var(--border-color);
+        margin: 2rem 0;
+    }
+
+    @media (max-width: 992px) {
+        .modal-body {
+            flex-direction: column;
+        }
+        .modal-image {
+            min-width: 100%;
+            padding: 40px 20px;
+        }
+        .modal-details {
+            min-width: 100%;
+            padding: 2.5rem;
+        }
+        .modal-details h2 {
+            font-size: 2.2rem;
+        }
+    }
+</style>
+
+<script>
+    function openModal(title, artist, year, desc, img) {
+        document.getElementById('modalTitle').innerText = title;
+        document.getElementById('modalArtist').innerText = artist;
+        document.getElementById('modalYear').innerText = year;
+        document.getElementById('modalDesc').innerText = desc;
+        document.getElementById('modalImg').src = img;
+        document.getElementById('artModal').style.display = "block";
+        document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+        document.getElementById('artModal').style.display = "none";
+        document.body.style.overflow = "auto";
+    }
+
+    window.onclick = function(event) {
+        let modal = document.getElementById('artModal');
+        if (event.target == modal) {
+            closeModal();
+        }
+    }
+    
+    // Close on Escape key
+    document.addEventListener('keydown', function(event) {
+        if (event.key === "Escape") {
+            closeModal();
+        }
+    });
+</script>
+{% endblock %}

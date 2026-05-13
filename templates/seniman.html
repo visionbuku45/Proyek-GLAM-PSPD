@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block head %}Daftar Seniman{% endblock %}
+{% block breadcrumbs %}<span>/</span> Seniman{% endblock %}
+{% block content %}
+    <h1 style="text-align: center; margin-bottom: 3rem; font-family: 'Playfair Display', serif;">Seniman Kami</h1>
+    
+    <div class="artist-grid">
+        {% for s in seniman %}
+            <div class="artist-card" onclick="openArtistModal('{{ s.nama_seniman }}', '{{ s.biografi }}', '{{ s.foto }}')">
+                <div class="artist-image">
+                    {% if s.foto %}
+                        {% if "/" in s.foto %}
+                            <img src="{{ url_for('static', filename=s.foto) }}" alt="{{ s.nama_seniman }}">
+                        {% else %}
+                            <img src="{{ url_for('static', filename='uploads/' + s.foto) }}" alt="{{ s.nama_seniman }}">
+                        {% endif %}
+                    {% else %}
+                        <div class="placeholder-img">No Photo</div>
+                    {% endif %}
+                </div>
+                <div class="artist-info">
+                    <h2>{{ s.nama_seniman }}</h2>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Artist Detail Modal -->
+    <div id="artistModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeArtistModal()">&times;</span>
+            <div class="modal-body">
+                <div class="modal-left">
+                    <h2 id="artistModalName"></h2>
+                    <div class="modal-scroll-text">
+                        <p id="artistModalBio"></p>
+                    </div>
+                </div>
+                <div class="modal-right">
+                    <img id="artistModalImg" src="" alt="">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .artist-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr); /* 4 kolom agar foto lebih kecil */
+            gap: 20px;
+            margin-top: 2rem;
+        }
+
+        .artist-card {
+            background: var(--white);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .artist-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .artist-image {
+            aspect-ratio: 3 / 4;
+            height: auto;
+            overflow: hidden;
+            background: #eee;
+        }
+
+        .artist-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .artist-info {
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .artist-info h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            margin-bottom: 0;
+            color: var(--primary-color);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.85);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 10% auto;
+            width: 70%;
+            max-width: 800px;
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 10px;
+            color: #333;
+            font-size: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .modal-body {
+            display: flex;
+            height: 400px;
+        }
+
+        .modal-left {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-right {
+            flex: 1;
+            background: #f0f0f0;
+        }
+
+        .modal-right img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #artistModalName {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+
+        .modal-scroll-text {
+            overflow-y: auto;
+            padding-right: 15px;
+            flex-grow: 1;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 1024px) {
+            .artist-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .artist-grid { grid-template-columns: repeat(2, 1fr); }
+            .modal-body { flex-direction: column-reverse; height: auto; }
+            .modal-right { height: 250px; }
+        }
+    </style>
+
+    <script>
+        function openArtistModal(name, bio, img) {
+            document.getElementById('artistModalName').innerText = name;
+            document.getElementById('artistModalBio').innerText = bio;
+            
+            let imgPath = "";
+            if (img.includes("/")) {
+                imgPath = "{{ url_for('static', filename='') }}" + img;
+            } else {
+                imgPath = "{{ url_for('static', filename='uploads/') }}" + img;
+            }
+            
+            document.getElementById('artistModalImg').src = imgPath;
+            document.getElementById('artistModal').style.display = "block";
+        }
+
+        function closeArtistModal() {
+            document.getElementById('artistModal').style.display = "none";
+        }
+
+        window.onclick = function(event) {
+            if (event.target == document.getElementById('artistModal')) {
+                closeArtistModal();
+            }
+        }
+    </script>
+{% endblock %}

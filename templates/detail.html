@@ -1,0 +1,100 @@
+{% extends "base.html" %} 
+{% block head %}Pengalaman AR Hibrida{% endblock %} 
+{% block breadcrumbs %}<span>/</span> AR{% endblock %}
+{% block content %}
+    <div class="ar-card">
+        <h1>Pengalaman AR Hibrida</h1>
+        <p>Pilih karya seni di bawah ini dan aktifkan sensor AR untuk melihat narasi digital.</p>
+
+        <label>Pilih Koleksi Karya:</label>
+        <select id="karyaSelect" onchange="updateInfo()" style="margin-bottom: 20px;">
+            <option value="" disabled {% if not selected_karya_id %}selected{% endif %}>-- Pilih Karya --</option>
+            {% for k in karya %}
+                <option value="{{ k.id_karya }}" 
+                        data-deskripsi="{{ k.deskripsi }}" 
+                        data-seniman="{{ k.seniman.nama_seniman }}"
+                        {% if selected_karya_id == k.id_karya %}selected{% endif %}>
+                    {{ k.judul }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <div id="statusSensor" style="margin-bottom: 15px; color: var(--gray); display: flex; align-items: center; gap: 10px;">
+            <span id="indicator" style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #ccc;"></span>
+            Status Sensor: <strong id="statusText">Menunggu Pilihan...</strong>
+            <a href="/simulasi-sensor" id="btnRequest" class="btn btn-hero" style="padding: 5px 10px; font-size: 0.8rem; border-color: var(--accent-color); color: var(--accent-color); display: none;">AKTIFKAN SENSOR</a>
+        </div>
+
+        <div id="displayArea" style="display: none; border-top: 1px solid var(--border-color); pt-3; margin-top: 15px;">
+            <h3 id="displayJudul" style="margin-top: 15px; color: var(--accent-color);"></h3>
+            <p id="displaySeniman" style="font-style: italic; color: var(--gray); margin-bottom: 10px;"></p>
+            <div id="narasiBox" style="background: #f0f7fd; padding: 15px; border-radius: 8px; border-left: 4px solid var(--accent-color); display: none;">
+                <h4 style="margin-bottom: 5px; font-size: 0.9rem; text-transform: uppercase; color: var(--secondary-color);">Narasi AR:</h4>
+                <p id="displayNarasi"></p>
+            </div>
+        </div>
+
+        <button id="btnAR" class="btn btn-primary" onclick="aktifkanAR()" style="margin-top: 20px; display: none;">AKTIFKAN AR</button>
+    </div>
+</div>
+
+    <script>
+        const isSensorActive = {{ 'true' if sensor_active else 'false' }};
+        const selectedKaryaId = {{ selected_karya_id if selected_karya_id else 'null' }};
+
+        function updateInfo() {
+            const select = document.getElementById('karyaSelect');
+            const option = select.options[select.selectedIndex];
+            const btnRequest = document.getElementById('btnRequest');
+            const btnAR = document.getElementById('btnAR');
+            const indicator = document.getElementById('indicator');
+            const statusText = document.getElementById('statusText');
+            
+            if (select.value) {
+                document.getElementById('displayArea').style.display = 'block';
+                document.getElementById('displayJudul').innerText = option.text;
+                document.getElementById('displaySeniman').innerText = 'Oleh: ' + option.getAttribute('data-seniman');
+                document.getElementById('displayNarasi').innerText = option.getAttribute('data-deskripsi');
+                
+                // Cek apakah ini karya yang sudah diaktifkan sensornya
+                if (isSensorActive && select.value == selectedKaryaId) {
+                    indicator.style.background = '#2ecc71';
+                    statusText.innerText = 'Siap (Karya Terdeteksi)';
+                    btnAR.style.display = 'inline-block';
+                    btnRequest.style.display = 'none';
+                } else {
+                    indicator.style.background = '#e74c3c';
+                    statusText.innerText = 'Belum Aktif (Minta bantuan petugas)';
+                    btnAR.style.display = 'none';
+                    btnRequest.style.display = 'inline-block';
+                }
+                
+                document.getElementById('narasiBox').style.display = 'none';
+            }
+        }
+
+        // Jalankan saat halaman dimuat jika ada karya yang terpilih
+        window.onload = updateInfo;
+
+        function aktifkanAR() {
+            const narasiBox = document.getElementById('narasiBox');
+            const btn = document.getElementById('btnAR');
+            
+            alert('Mencari penanda AR... Sensor Aktif!');
+            
+            narasiBox.style.display = 'block';
+            narasiBox.style.animation = 'fadeIn 1s';
+            
+            btn.innerText = 'AR AKTIF';
+            btn.classList.remove('btn-primary');
+            btn.classList.add('btn-success');
+        }
+    </script>
+
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+{% endblock %}

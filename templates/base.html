@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block head %}{% endblock %} - Galeri Nasional</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <div class="nav-brand">
+                <img src="{{ url_for('static', filename='img/logo.jpg') }}" alt="Logo Galeri" style="height: 40px;">
+                <h2>Galeri Seni</h2>
+            </div>
+            <ul>
+                <li><a href="/">Beranda</a></li>
+                <li><a href="/karya-seni">Karya Seni</a></li>
+                <li><a href="/seniman">Seniman</a></li>
+                <li><a href="/narasi-ar">Narasi AR</a></li>
+                <li><a href="/detail">AR</a></li>
+                
+                {% if session.get('role') == 'admin' %}
+                    <li><a href="/admin/karya">Kelola Koleksi</a></li>
+                    <li><a href="/simulasi-sensor">Sensor</a></li>
+                {% endif %}
+
+                {% if session.get('user_id') %}
+                    <li style="margin-left: 20px;"><span style="font-size: 0.9rem; color: var(--gray);">Halo, {{ session.get('nama') }}</span></li>
+                    <li><a href="/logout" style="color: var(--danger-color);">Logout</a></li>
+                {% else %}
+                    <li><a href="/login" class="btn-hero" style="padding: 5px 15px; border-color: var(--accent-color); color: var(--accent-color); font-size: 0.9rem;">Login</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        {% block hero %}{% endblock %}
+        
+        <div class="container">
+            {% block breadcrumbs_container %}
+             <div class="breadcrumbs">
+                 <a href="/">Beranda</a> 
+                 {% block breadcrumbs %}{% endblock %}
+             </div>
+            {% endblock %}
+ 
+             {% block content %}{% endblock %}
+         </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Kelompok 7 - Pengembangan Sistem Perpustakaan Digital</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

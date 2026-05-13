@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block head %}Registrasi Pengunjung{% endblock %}
+{% block breadcrumbs %}<span>/</span> Pengunjung{% endblock %}
+{% block content %}
+    <div class="ar-card">
+        <h1>Form Pendaftaran Pengunjung</h1>
+        <p>Silakan isi data diri Anda untuk mengakses fitur interaktif galeri.</p>
+       
+        <form action="/register" method="POST">
+            <label>Nama Lengkap:</label>
+            <input type="text" name="nama" placeholder="Masukkan nama lengkap" required>
+            
+            <label>Kontak (Email/WA):</label>
+            <input type="text" name="kontak" placeholder="Masukkan email atau nomor WhatsApp" required>
+            
+            <label>Asal Daerah:</label>
+            <input type="text" name="asal_daerah" placeholder="Masukkan asal kota/daerah" required>
+            
+            <button type="submit" class="btn btn-primary">DAFTAR SEKARANG</button>
+        </form>
+    </div>
+{% endblock %}
